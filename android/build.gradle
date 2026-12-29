@@ -22,6 +22,11 @@ def getExtOrIntegerDefault(name) {
   return rootProject.ext.has(name) ? rootProject.ext.get(name) : (project.properties['QuickMd5_' + name]).toInteger()
 }
 
+def reactNativeArchitectures() {
+  def value = project.getProperties().get('reactNativeArchitectures')
+  return value ? value.split(',') : ['x86', 'x86_64', 'armeabi-v7a', 'arm64-v8a']
+}
+
 static def findNodeModules(baseDir) {
   def basePath = baseDir.toPath().normalize()
   // Node's module resolution algorithm searches up to the root directory,
@@ -54,7 +59,7 @@ android {
     externalNativeBuild {
         cmake {
             cppFlags "-O2 -frtti -fexceptions -Wall -fstack-protector-all"
-            abiFilters 'x86', 'x86_64', 'armeabi-v7a', 'arm64-v8a'
+            abiFilters (*reactNativeArchitectures())
             arguments "-DNODE_MODULES_DIR=${nodeModules}",
                       "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
         }
